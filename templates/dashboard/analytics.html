@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Analitika — MyHisobchi{% endblock %}
+{% block heading %}Analitika{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+  <div class="stat-card">
+    <h3 class="font-semibold mb-5">Daromad dinamikasi</h3>
+    <canvas id="incomeChart" height="150"></canvas>
+  </div>
+  <div class="stat-card">
+    <h3 class="font-semibold mb-5">Xarajat dinamikasi</h3>
+    <canvas id="expenseChart" height="150"></canvas>
+  </div>
+  <div class="stat-card">
+    <h3 class="font-semibold mb-5">Xarajat kategoriyalari</h3>
+    <div id="catEmpty" class="hidden text-center py-10 muted text-sm">Ma'lumot yo'q</div>
+    <canvas id="catChart" height="170"></canvas>
+  </div>
+  <div class="stat-card">
+    <h3 class="font-semibold mb-5">Balans o'sishi</h3>
+    <canvas id="balanceChart" height="170"></canvas>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const monthly = {{ monthly_json|safe }};
+  const category = {{ category_json|safe }};
+  let charts = [];
+  function palette(){
+    const css = getComputedStyle(document.documentElement); const g = v => css.getPropertyValue(v).trim();
+    const dark = document.documentElement.classList.contains('dark');
+    return { income:g('--income'), expense:g('--expense'), primary:g('--primary'),
+      grid: dark?'rgba(148,163,184,.12)':'rgba(100,116,139,.14)', tick:g('--muted'),
+      cats:['#6366f1','#f43f5e','#10b981','#f59e0b','#0ea5e9','#a855f7','#ec4899','#14b8a6','#8b5cf6','#f97316'] };
+  }
+  function draw(){
+    charts.forEach(c=>c.destroy()); charts=[];
+    const p = palette(); Chart.defaults.font.family="'Inter',sans-serif";
+    const axes = { x:{ grid:{display:false}, ticks:{color:p.tick} }, y:{ border:{display:false}, grid:{color:p.grid}, ticks:{color:p.tick} } };
+    const legend = { legend:{ labels:{ color:p.tick, usePointStyle:true, pointStyle:'circle', padding:14 } } };
+
+    charts.push(new Chart(document.getElementById('incomeChart'), {
+      type:'line', data:{ labels:monthly.labels, datasets:[{ label:'Daromad', data:monthly.income, borderColor:p.income, backgroundColor:p.income+'22', fill:true, tension:.4, borderWidth:2.5, pointRadius:2 }] },
+      options:{ plugins:legend, scales:axes } }));
+    charts.push(new Chart(document.getElementById('expenseChart'), {
+      type:'line', data:{ labels:monthly.labels, datasets:[{ label:'Xarajat', data:monthly.expense, borderColor:p.expense, backgroundColor:p.expense+'22', fill:true, tension:.4, borderWidth:2.5, pointRadius:2 }] },
+      options:{ plugins:legend, scales:axes } }));
+
+    const catEl = document.getElementById('catChart');
+    if (category.labels.length){
+      charts.push(new Chart(catEl, {
+        type:'doughnut', data:{ labels:category.labels, datasets:[{ data:category.data, backgroundColor:p.cats, borderWidth:0, hoverOffset:6 }] },
+        options:{ cutout:'60%', plugins:{ legend:{ position:'right', labels:{ color:p.tick, usePointStyle:true, pointStyle:'circle', padding:12, font:{size:11} } } } } }));
+    } else { catEl.classList.add('hidden'); document.getElementById('catEmpty').classList.remove('hidden'); }
+
+    let running = 0;
+    const balanceData = monthly.labels.map((_, i) => running += monthly.income[i] - monthly.expense[i]);
+    charts.push(new Chart(document.getElementById('balanceChart'), {
+      type:'bar', data:{ labels:monthly.labels, datasets:[{ label:'Balans', data:balanceData, backgroundColor:p.primary, borderRadius:7, maxBarThickness:26 }] },
+      options:{ plugins:legend, scales:axes } }));
+  }
+  draw(); window.addEventListener('themechange', draw);
+</script>
+{% endblock %}

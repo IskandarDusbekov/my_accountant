@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Qarzlar — MyHisobchi{% endblock %}
+{% block heading %}Qarzlar{% endblock %}
+
+{% block content %}
+<!-- Ulanish so'rovlari -->
+{% if pending %}
+<div class="space-y-2 mb-5">
+  {% for c in pending %}
+  <div class="card card-p flex flex-col sm:flex-row sm:items-center gap-3" style="border-left:4px solid var(--info)">
+    <div class="flex items-center gap-3 flex-1">
+      <span class="icon-chip" style="background:color-mix(in srgb,var(--info) 14%,transparent); color:var(--info)"><i data-lucide="link" class="w-5 h-5"></i></span>
+      <div class="text-sm">
+        <b>{{ c.link_requested_by }}</b> sizni <b>"{{ c.name }}"</b> qarz hisobiga ulamoqchi.
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <form method="post" action="{% url 'finance:debt_link_respond' c.uuid %}">{% csrf_token %}
+        <input type="hidden" name="action" value="accept">
+        <button class="btn btn-primary !py-2"><i data-lucide="check" class="w-4 h-4"></i> Qabul</button>
+      </form>
+      <form method="post" action="{% url 'finance:debt_link_respond' c.uuid %}">{% csrf_token %}
+        <input type="hidden" name="action" value="reject">
+        <button class="btn btn-soft !py-2">Rad etish</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Umumiy summary (valyuta bo'yicha alohida) -->
+<div class="grid grid-cols-2 gap-4 sm:gap-5 mb-5">
+  <div class="stat-card">
+    <span class="text-sm muted">Jami olinadigan</span>
+    {% for n in receivable %}
+    <div class="text-xl sm:text-2xl font-bold mt-1 tracking-tight" style="color:var(--income)">{{ n.amount|floatformat:0|intcomma }} <span class="text-sm font-normal muted">{{ n.symbol }}</span></div>
+    {% empty %}
+    <div class="text-xl sm:text-2xl font-bold mt-1 tracking-tight muted">0</div>
+    {% endfor %}
+  </div>
+  <div class="stat-card">
+    <span class="text-sm muted">Jami to'lanadigan</span>
+    {% for n in payable %}
+    <div class="text-xl sm:text-2xl font-bold mt-1 tracking-tight" style="color:var(--warn)">{{ n.amount|floatformat:0|intcomma }} <span class="text-sm font-normal muted">{{ n.symbol }}</span></div>
+    {% empty %}
+    <div class="text-xl sm:text-2xl font-bold mt-1 tracking-tight muted">0</div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
+  <div class="flex gap-1.5 text-sm overflow-x-auto">
+    <a href="{% url 'finance:debt_list' %}" class="btn {% if not filter %}btn-primary{% else %}btn-soft{% endif %}">Hammasi</a>
+    <a href="?filter=receivable" class="btn {% if filter == 'receivable' %}btn-primary{% else %}btn-soft{% endif %}">Olinadigan</a>
+    <a href="?filter=payable" class="btn {% if filter == 'payable' %}btn-primary{% else %}btn-soft{% endif %}">To'lanadigan</a>
+  </div>
+  <a href="{% url 'finance:debt_add' %}" class="btn btn-primary sm:ml-auto"><i data-lucide="user-plus" class="w-4 h-4"></i> Yangi kontakt</a>
+</div>
+
+<!-- Kontaktlar -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  {% for item in owned %}
+  {% include 'finance/_contact_card.html' with c=item.c net=item.net mine=True %}
+  {% empty %}
+  <div class="card py-16 text-center md:col-span-2">
+    <i data-lucide="users" class="w-10 h-10 mx-auto mb-2" style="color:var(--faint)"></i>
+    <p class="muted text-sm">Hozircha kontakt yo'q. "Yangi kontakt" tugmasini bosing.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Menga ulangan hisoblar -->
+{% if shared %}
+<h3 class="font-semibold mt-8 mb-4 flex items-center gap-2"><i data-lucide="link" class="w-4 h-4" style="color:var(--info)"></i> Menga ulangan hisoblar</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  {% for item in shared %}
+  {% include 'finance/_contact_card.html' with c=item.c net=item.net mine=False %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

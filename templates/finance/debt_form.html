@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — MyHisobchi{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <div class="card card-p sm:!p-6">
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1.5">Yo'nalish</label>
+          {{ form.direction }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Ism</label>
+          {{ form.person_name }}
+          {% if form.person_name.errors %}<p class="text-xs mt-1" style="color:var(--expense)">{{ form.person_name.errors|striptags }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Telefon</label>
+          {{ form.phone }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Summa</label>
+          {{ form.amount }}
+          {% if form.amount.errors %}<p class="text-xs mt-1" style="color:var(--expense)">{{ form.amount.errors|striptags }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Valyuta</label>
+          {{ form.currency }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Sana</label>
+          {{ form.date }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Muddati</label>
+          {{ form.due_date }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Holati</label>
+          {{ form.status }}
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Izoh</label>
+        {{ form.note }}
+      </div>
+      <div class="flex gap-3 pt-1">
+        <button type="submit" class="btn btn-primary"><i data-lucide="check" class="w-4 h-4"></i> Saqlash</button>
+        <a href="{% url 'finance:debt_list' %}" class="btn btn-soft">Bekor qilish</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

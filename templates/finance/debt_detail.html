@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ contact.name }} — MyHisobchi{% endblock %}
+{% block heading %}Qarz hisobi{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-4 sm:space-y-5">
+
+  <!-- Sarlavha + balans -->
+  <div class="stat-card">
+    <div class="flex items-start gap-3">
+      <span class="icon-chip !w-12 !h-12" style="background:color-mix(in srgb,var(--primary) 12%,transparent); color:var(--primary)">
+        <i data-lucide="user" class="w-6 h-6"></i>
+      </span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2">
+          <h2 class="text-lg font-bold truncate">{{ contact.name }}</h2>
+          {% if contact.is_linked %}<span class="badge" style="background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)"><i data-lucide="link" class="w-3 h-3"></i> ulangan</span>{% endif %}
+        </div>
+        <div class="text-xs muted">
+          {% if not is_owner %}{{ contact.user }} bilan hisob{% endif %}
+          {% if contact.status == 'settled' %}· <span style="color:var(--income)">uzilgan</span>{% endif %}
+        </div>
+      </div>
+      {% if is_owner %}
+      <div class="flex shrink-0">
+        <a href="{% url 'finance:debt_delete' contact.uuid %}" class="icon-btn !w-9 !h-9 hover:!text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Har valyuta bo'yicha ALOHIDA sof qoldiq va hisoblar -->
+    {% for s in summary %}
+    <div class="mt-5 pt-4 divider">
+      <div class="text-center">
+        {% if s.net > 0 %}
+          <div class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--income)">+{{ s.net|floatformat:0|intcomma }} <span class="text-base font-medium muted">{{ s.symbol }}</span></div>
+          <div class="text-sm muted mt-1">sizga qarzdor</div>
+        {% elif s.net < 0 %}
+          <div class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--warn)">{{ s.net|floatformat:0|intcomma }} <span class="text-base font-medium muted">{{ s.symbol }}</span></div>
+          <div class="text-sm muted mt-1">siz qarzdorsiz</div>
+        {% else %}
+          <div class="text-2xl sm:text-3xl font-extrabold tracking-tight muted">0 {{ s.symbol }}</div>
+          <div class="text-sm muted mt-1">hisob teng</div>
+        {% endif %}
+      </div>
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <div class="rounded-xl p-3 text-center" style="background:var(--surface-2)">
+          <div class="text-xs muted">Jami berilgan</div>
+          <div class="font-bold mt-0.5" style="color:var(--income)">{{ s.given|floatformat:0|intcomma }} {{ s.symbol }}</div>
+        </div>
+        <div class="rounded-xl p-3 text-center" style="background:var(--surface-2)">
+          <div class="text-xs muted">Jami qaytarilgan</div>
+          <div class="font-bold mt-0.5" style="color:var(--primary-strong)">{{ s.taken|floatformat:0|intcomma }} {{ s.symbol }}</div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="mt-5 pt-4 divider text-center muted text-sm">Hozircha operatsiya yo'q</div>
+    {% endfor %}
+  </div>
+
+  <!-- Qo'shish tugmalari -->
+  <div class="flex gap-3">
+    {% if is_owner %}
+      <a href="{% url 'finance:debt_entry_add' contact.uuid %}?dir=gave" class="btn btn-primary flex-1"><i data-lucide="arrow-up-right" class="w-4 h-4"></i> Qarz berdim</a>
+      <a href="{% url 'finance:debt_entry_add' contact.uuid %}?dir=received" class="btn btn-soft flex-1"><i data-lucide="arrow-down-left" class="w-4 h-4"></i> Qaytarib oldim</a>
+    {% else %}
+      <a href="{% url 'finance:debt_entry_add' contact.uuid %}?dir=gave" class="btn btn-primary flex-1"><i data-lucide="plus" class="w-4 h-4"></i> Qarz oldim</a>
+    {% endif %}
+  </div>
+
+  <!-- Uzish holati -->
+  {% if contact.status == 'settle_pending' %}
+    <div class="card card-p" style="border-left:4px solid var(--warn)">
+      {% if is_settle_requester %}
+        <div class="flex items-center gap-2 text-sm"><i data-lucide="clock" class="w-4 h-4" style="color:var(--warn)"></i> Uzish so'rovingiz yuborildi, qarshi tomon tasdig'i kutilmoqda.</div>
+        <form method="post" action="{% url 'finance:debt_settle_cancel' contact.uuid %}" class="mt-3">{% csrf_token %}<button class="btn btn-soft !py-2">Bekor qilish</button></form>
+      {% else %}
+        <div class="flex items-center gap-2 text-sm mb-3"><i data-lucide="hand-coins" class="w-4 h-4" style="color:var(--warn)"></i> Qarshi tomon hisobni uzishni so'radi. Tasdiqlaysizmi?</div>
+        <div class="flex gap-2">
+          <form method="post" action="{% url 'finance:debt_settle_confirm' contact.uuid %}">{% csrf_token %}<button class="btn btn-primary !py-2"><i data-lucide="check" class="w-4 h-4"></i> Tasdiqlash</button></form>
+          <form method="post" action="{% url 'finance:debt_settle_cancel' contact.uuid %}">{% csrf_token %}<button class="btn btn-soft !py-2">Rad etish</button></form>
+        </div>
+      {% endif %}
+    </div>
+  {% elif contact.status == 'settled' %}
+    <div class="card card-p flex items-center gap-2 text-sm" style="border-left:4px solid var(--income)">
+      <i data-lucide="check-circle" class="w-4 h-4" style="color:var(--income)"></i> Hisob uzilgan. Yangi operatsiya qo'shsangiz qayta ochiladi.
+    </div>
+  {% elif display_entries %}
+    <form method="post" action="{% url 'finance:debt_settle' contact.uuid %}">{% csrf_token %}
+      <button class="btn btn-soft w-full"><i data-lucide="handshake" class="w-4 h-4"></i> Hisobni uzish (yopish)</button>
+    </form>
+  {% endif %}
+
+  <!-- Ulash boshqaruvi (faqat egasi) -->
+  {% if is_owner %}
+  <div class="stat-card">
+    <h3 class="font-semibold mb-1 flex items-center gap-2"><i data-lucide="link" class="w-4 h-4" style="color:var(--info)"></i> Foydalanuvchini ulash</h3>
+    {% if contact.link_status == 'accepted' %}
+      <p class="text-sm muted mb-3"><b>{{ contact.linked_user }}</b> ulangan — u oldi-berdilarni ko'rib boradi.</p>
+      <form method="post" action="{% url 'finance:debt_link_disconnect' contact.uuid %}">{% csrf_token %}<button class="btn btn-soft !py-2"><i data-lucide="unlink" class="w-4 h-4"></i> Uzish</button></form>
+    {% elif contact.link_status == 'pending' %}
+      <p class="text-sm muted"><b>{{ contact.linked_user }}</b> ga so'rov yuborildi — qabul qilishini kuting.</p>
+      <form method="post" action="{% url 'finance:debt_link_disconnect' contact.uuid %}" class="mt-2">{% csrf_token %}<button class="btn btn-soft !py-2">So'rovni bekor qilish</button></form>
+    {% else %}
+      <p class="text-sm muted mb-3">Agar bu odam tizimda ro'yxatdan o'tgan bo'lsa, <b>telefon raqami</b> orqali ulang — u ham hisobni ko'radi.</p>
+      <form method="post" action="{% url 'finance:debt_link' contact.uuid %}" class="flex gap-2">{% csrf_token %}
+        <input type="tel" name="phone" placeholder="+998 90 123 45 67" class="field-input flex-1" required>
+        <button class="btn btn-primary"><i data-lucide="send" class="w-4 h-4"></i> So'rov</button>
+      </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Tarix -->
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4">Operatsiyalar tarixi</h3>
+    <div class="divide-y" style="border-color:var(--border)">
+      {% for d in display_entries %}
+      <div class="flex items-center gap-3 py-3">
+        <span class="icon-chip" style="background:color-mix(in srgb,{% if d.you_gave %}var(--income){% else %}var(--primary){% endif %} 13%,transparent); color:{% if d.you_gave %}var(--income){% else %}var(--primary-strong){% endif %}">
+          <i data-lucide="{% if d.you_gave %}arrow-up-right{% else %}arrow-down-left{% endif %}" class="w-5 h-5"></i>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="font-medium text-sm">{% if d.you_gave %}Berdingiz{% else %}Oldingiz{% endif %}</div>
+          <div class="text-xs muted flex items-center gap-1.5 flex-wrap">
+            <span>{{ d.e.date }}</span>
+            {% if d.e.added_by %}· <span>{{ d.e.added_by }}</span>{% endif %}
+            {% if d.e.note %}· <span class="truncate">{{ d.e.note }}</span>{% endif %}
+          </div>
+        </div>
+        {% if d.e.image %}
+        <a href="{{ d.e.image.url }}" target="_blank" rel="noopener" class="shrink-0">
+          <img src="{{ d.e.image.url }}" class="w-10 h-10 rounded-lg object-cover border" style="border-color:var(--border)" alt="chek">
+        </a>
+        {% endif %}
+        <div class="font-semibold text-sm whitespace-nowrap" style="color:{% if d.you_gave %}var(--income){% else %}var(--primary-strong){% endif %}">
+          {{ d.e.amount|floatformat:0|intcomma }} {{ d.e.currency }}
+        </div>
+        {% if is_owner %}
+        <div class="flex shrink-0">
+          <a href="{% url 'finance:debt_entry_edit' d.e.pk %}" class="icon-btn !w-8 !h-8"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></a>
+          <a href="{% url 'finance:debt_entry_delete' d.e.pk %}" class="icon-btn !w-8 !h-8 hover:!text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></a>
+        </div>
+        {% endif %}
+      </div>
+      {% empty %}
+      <div class="py-10 text-center muted text-sm">Hozircha operatsiya yo'q. Yuqoridagi tugma orqali qo'shing.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <a href="{% url 'finance:debt_list' %}" class="inline-flex items-center gap-1.5 text-sm muted hover:underline"><i data-lucide="arrow-left" class="w-4 h-4"></i> Barcha kontaktlar</a>
+</div>
+{% endblock %}

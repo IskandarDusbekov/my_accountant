@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — MyHisobchi{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <div class="card card-p sm:!p-6">
+    <div class="text-sm muted mb-4"><b>{{ contact.name }}</b> bilan</div>
+    <form method="post" enctype="multipart/form-data" class="space-y-5">
+      {% csrf_token %}
+
+      {% if not counterparty %}
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Turi</label>
+        {{ form.direction }}
+      </div>
+      {% else %}
+      <input type="hidden" name="direction" value="gave">
+      <div class="rounded-xl px-4 py-3 text-sm" style="background:var(--surface-2)">
+        Siz "<b>qarz oldim</b>" operatsiyasini qo'shyapsiz.
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Summa</label>
+          {{ form.amount }}
+          {% if form.amount.errors %}<p class="text-xs mt-1" style="color:var(--expense)">{{ form.amount.errors|striptags }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Valyuta</label>
+          {{ form.currency }}
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Sana</label>
+        {{ form.date }}
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Izoh</label>
+        {{ form.note }}
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Chek / rasm (ixtiyoriy)</label>
+        {{ form.image }}
+        {% if form.instance.image %}
+        <div class="mt-2 flex items-center gap-2 text-xs muted">
+          <img src="{{ form.instance.image.url }}" class="w-12 h-12 rounded-lg object-cover border" style="border-color:var(--border)" alt="chek">
+          Joriy rasm
+        </div>
+        {% endif %}
+        {% if form.direction.errors %}<p class="text-xs mt-1" style="color:var(--expense)">{{ form.direction.errors|striptags }}</p>{% endif %}
+      </div>
+
+      <div class="flex gap-3 pt-1">
+        <button type="submit" class="btn btn-primary"><i data-lucide="check" class="w-4 h-4"></i> Saqlash</button>
+        <a href="{% url 'finance:debt_detail' contact.uuid %}" class="btn btn-soft">Bekor qilish</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

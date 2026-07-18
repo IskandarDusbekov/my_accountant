@@ -1,0 +1,36 @@
+{% load humanize %}
+<a href="{% url 'finance:debt_detail' c.uuid %}" class="stat-card block">
+  <div class="flex items-start gap-3">
+    <span class="icon-chip" style="background:color-mix(in srgb,var(--primary) 12%,transparent); color:var(--primary)">
+      <i data-lucide="user" class="w-5 h-5"></i>
+    </span>
+    <div class="min-w-0 flex-1">
+      <div class="font-semibold truncate flex items-center gap-1.5">
+        {{ c.name }}
+        {% if c.is_linked %}<i data-lucide="link" class="w-3.5 h-3.5" style="color:var(--info)"></i>{% endif %}
+      </div>
+      <div class="text-xs muted">
+        {% if not mine %}{{ c.user }} bilan · {% endif %}
+        {% if c.status == 'settled' %}Uzilgan{% elif c.status == 'settle_pending' %}Uzish kutilmoqda{% else %}{{ c.entries.count }} ta operatsiya{% endif %}
+      </div>
+    </div>
+    <i data-lucide="chevron-right" class="w-4 h-4 mt-1" style="color:var(--faint)"></i>
+  </div>
+  <div class="mt-3 space-y-1">
+    {% for n in nets %}
+      {% if n.amount > 0 %}
+        <div class="flex items-baseline justify-between">
+          <span class="text-lg font-bold" style="color:var(--income)">+{{ n.amount|floatformat:0|intcomma }} {{ n.symbol }}</span>
+          <span class="text-xs muted">sizga qarzdor</span>
+        </div>
+      {% elif n.amount < 0 %}
+        <div class="flex items-baseline justify-between">
+          <span class="text-lg font-bold" style="color:var(--warn)">{{ n.amount|floatformat:0|intcomma }} {{ n.symbol }}</span>
+          <span class="text-xs muted">siz qarzdorsiz</span>
+        </div>
+      {% endif %}
+    {% empty %}
+      <div class="text-lg font-bold muted">0 <span class="text-xs font-normal">hisob teng</span></div>
+    {% endfor %}
+  </div>
+</a>

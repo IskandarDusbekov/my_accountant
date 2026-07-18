@@ -1,0 +1,12 @@
+{% load humanize %}
+<div class="stat-card">
+  <div class="flex items-start justify-between">
+    <span class="text-sm muted">{{ label }}</span>
+    <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,{{ tint }} 14%,transparent); color:{{ tint }}">
+      <i data-lucide="{{ icon }}" class="w-[18px] h-[18px]"></i>
+    </span>
+  </div>
+  <div class="text-xl sm:text-2xl font-bold mt-3 tracking-tight" style="color:{{ tint }}">
+    {{ prefix }}{{ value|floatformat:0|intcomma }}
+  </div>
+</div>

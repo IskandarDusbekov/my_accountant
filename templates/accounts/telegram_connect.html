@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Telegram — MyHisobchi{% endblock %}
+{% block heading %}Telegram bot{% endblock %}
+
+{% block content %}
+<div class="max-w-xl">
+  <div class="card card-p sm:!p-6">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-950/40 flex items-center justify-center">
+        <i data-lucide="send" class="w-6 h-6 text-sky-500"></i>
+      </div>
+      <div>
+        <h2 class="font-semibold text-lg">Telegram bildirishnomalari</h2>
+        <p class="text-sm text-slate-500">Qarz eslatmalari, kunlik hisobot va xavfsizlik ogohlantirishlari</p>
+      </div>
+    </div>
+
+    {% if connected %}
+      <div class="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 px-4 py-3 mb-5 flex items-center gap-2 text-emerald-700 dark:text-emerald-300 text-sm">
+        <i data-lucide="check-circle" class="w-5 h-5"></i>
+        Telegram ulangan. Bildirishnomalar shu hisobga yuboriladi.
+      </div>
+      <a href="{% url 'accounts:telegram_disconnect' %}"
+         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+        <i data-lucide="unlink" class="w-4 h-4"></i> Uzish
+      </a>
+    {% elif deep_link %}
+      <ol class="space-y-3 text-sm text-slate-600 dark:text-slate-300 mb-5 list-decimal list-inside">
+        <li>Quyidagi tugmani bosing — bot ochiladi.</li>
+        <li>Botda <span class="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">/start</span> tugmasini bosing.</li>
+        <li>Hisobingiz avtomatik ulanadi.</li>
+      </ol>
+      <a href="{{ deep_link }}" target="_blank" rel="noopener"
+         class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-5 py-2.5 rounded-lg font-medium">
+        <i data-lucide="send" class="w-4 h-4"></i> Telegram botni ochish
+      </a>
+    {% else %}
+      <div class="rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 px-4 py-3 text-amber-700 dark:text-amber-300 text-sm">
+        <i data-lucide="alert-triangle" class="w-4 h-4 inline"></i>
+        Bot hali sozlanmagan. Administrator <span class="font-mono">TELEGRAM_BOT_TOKEN</span> va
+        <span class="font-mono">TELEGRAM_BOT_USERNAME</span> ni <span class="font-mono">.env</span> ga qo'shishi kerak.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

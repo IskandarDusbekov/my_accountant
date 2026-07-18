@@ -1,0 +1,45 @@
+{% load humanize %}
+<div class="stat-card">
+  <div class="flex items-start justify-between">
+    <div>
+      <span class="text-sm muted">Balans</span>
+      <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1"
+           style="color:{% if cur.balance < 0 %}var(--expense){% else %}var(--text){% endif %}">
+        {{ cur.balance|floatformat:0|intcomma }}
+        <span class="text-base font-medium muted">{{ cur.symbol }}</span>
+      </div>
+    </div>
+    <span class="badge" style="background:color-mix(in srgb,var(--primary) 12%,transparent); color:var(--primary-strong)">{{ cur.code }}</span>
+  </div>
+
+  <div class="grid grid-cols-2 gap-2.5 mt-5">
+    <div class="rounded-xl p-3" style="background:var(--surface-2)">
+      <div class="text-xs muted">Bugun daromad</div>
+      <div class="font-bold mt-0.5" style="color:var(--income)">+{{ cur.today_income|floatformat:0|intcomma }}</div>
+    </div>
+    <div class="rounded-xl p-3" style="background:var(--surface-2)">
+      <div class="text-xs muted">Bugun xarajat</div>
+      <div class="font-bold mt-0.5" style="color:var(--expense)">−{{ cur.today_expense|floatformat:0|intcomma }}</div>
+    </div>
+    <div class="rounded-xl p-3" style="background:var(--surface-2)">
+      <div class="text-xs muted">Shu oy daromad</div>
+      <div class="font-bold mt-0.5" style="color:var(--income)">{{ cur.month_income|floatformat:0|intcomma }}</div>
+    </div>
+    <div class="rounded-xl p-3" style="background:var(--surface-2)">
+      <div class="text-xs muted">Shu oy xarajat</div>
+      <div class="font-bold mt-0.5" style="color:var(--expense)">{{ cur.month_expense|floatformat:0|intcomma }}</div>
+    </div>
+    <div class="rounded-xl p-3 col-span-2" style="background:color-mix(in srgb,var(--primary) 8%,transparent)">
+      <div class="text-xs muted">Oylik foyda</div>
+      <div class="font-bold mt-0.5 text-lg" style="color:{% if cur.month_profit < 0 %}var(--expense){% else %}var(--primary-strong){% endif %}">{{ cur.month_profit|floatformat:0|intcomma }} {{ cur.symbol }}</div>
+    </div>
+    <div class="rounded-xl p-3" style="background:var(--surface-2)">
+      <div class="text-xs muted">Olinadigan qarz</div>
+      <div class="font-bold mt-0.5" style="color:var(--income)">{{ cur.receivable|floatformat:0|intcomma }}</div>
+    </div>
+    <div class="rounded-xl p-3" style="background:var(--surface-2)">
+      <div class="text-xs muted">To'lanadigan qarz</div>
+      <div class="font-bold mt-0.5" style="color:var(--warn)">{{ cur.payable|floatformat:0|intcomma }}</div>
+    </div>
+  </div>
+</div>

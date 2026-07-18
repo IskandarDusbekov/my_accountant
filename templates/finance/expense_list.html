@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Xarajatlar — MyHisobchi{% endblock %}
+{% block heading %}Xarajatlar{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
+  <form method="get" class="relative flex-1 sm:max-w-xs">
+    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color:var(--faint)"></i>
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Qidirish..."
+           class="field-input !pl-10">
+  </form>
+  <a href="{% url 'finance:expense_add' %}" class="btn btn-primary sm:ml-auto"><i data-lucide="plus" class="w-4 h-4"></i> Xarajat qo'shish</a>
+</div>
+
+<div class="card">
+  <div class="divide-y" style="border-color:var(--border)">
+    {% for item in items %}
+    <div class="flex items-center gap-3 p-3.5 sm:px-5">
+      <span class="icon-chip" style="background:color-mix(in srgb,var(--expense) 14%,transparent); color:var(--expense)">
+        <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="font-medium truncate">{{ item.category.name|default:"Boshqa" }}</div>
+        <div class="text-xs muted flex items-center gap-2 flex-wrap">
+          <span>{{ item.date }}</span>
+          {% if item.payment_type %}<span>· {{ item.payment_type.name }}</span>{% endif %}
+          {% if item.note %}<span class="truncate">· {{ item.note }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="font-semibold text-sm whitespace-nowrap" style="color:var(--expense)">−{{ item.amount|floatformat:0|intcomma }} {{ item.currency }}</div>
+      <div class="flex items-center shrink-0">
+        <a href="{% url 'finance:expense_edit' item.pk %}" class="icon-btn !w-9 !h-9"><i data-lucide="pencil" class="w-4 h-4"></i></a>
+        <a href="{% url 'finance:expense_delete' item.pk %}" class="icon-btn !w-9 !h-9 hover:!text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="py-16 text-center">
+      <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2" style="color:var(--faint)"></i>
+      <p class="muted text-sm">Xarajatlar topilmadi</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% include 'finance/_pagination.html' %}
+{% endblock %}

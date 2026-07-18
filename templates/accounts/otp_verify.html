@@ -1,0 +1,45 @@
+{% extends 'accounts/auth_base.html' %}
+{% block title %}Telefonni tasdiqlash — MyHisobchi{% endblock %}
+{% block content %}
+<div class="text-center mb-6">
+  <div class="mx-auto w-16 h-16 rounded-full bg-sky-100 dark:bg-sky-950/40 flex items-center justify-center mb-4">
+    <i data-lucide="smartphone" class="w-8 h-8 text-sky-500"></i>
+  </div>
+  <h1 class="text-xl font-bold mb-1">Telefonni tasdiqlang</h1>
+  <p class="text-sm muted"><span class="font-medium">{{ phone }}</span> raqamini Telegram orqali tasdiqlang.</p>
+</div>
+
+<!-- Qadamlar -->
+<ol class="space-y-2 text-sm mb-5" style="color:var(--muted)">
+  <li>1. Quyidagi tugma orqali botni oching.</li>
+  <li>2. Botda <b>«📱 Raqamni ulashish»</b> tugmasini bosing.</li>
+  <li>3. Kelgan 6 xonali kodni pastga kiriting.</li>
+</ol>
+
+{% if deep_link %}
+<a href="{{ deep_link }}" target="_blank" rel="noopener"
+   class="flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-medium py-2.5 rounded-lg transition mb-5">
+  <i data-lucide="send" class="w-4 h-4"></i> Telegram botni ochish
+</a>
+{% else %}
+<div class="rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 px-4 py-3 text-amber-700 dark:text-amber-300 text-sm mb-5">
+  Bot sozlanmagan. Administrator TELEGRAM_BOT_USERNAME ni kiritishi kerak.
+</div>
+{% endif %}
+
+<form method="post" class="space-y-4">
+  {% csrf_token %}
+  <div>
+    <label class="block text-sm font-medium mb-1.5 text-center">Tasdiqlash kodi</label>
+    {{ form.code }}
+    {% if form.code.errors %}<p class="text-xs text-rose-600 mt-2 text-center">{{ form.code.errors|striptags }}</p>{% endif %}
+  </div>
+  <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition">
+    Tasdiqlash
+  </button>
+</form>
+
+<p class="text-sm text-center muted mt-6">
+  <a href="{% url 'accounts:register' %}" class="link">← Ortga</a>
+</p>
+{% endblock %}

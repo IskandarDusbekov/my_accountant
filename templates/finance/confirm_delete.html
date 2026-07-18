@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}O'chirish — MyHisobchi{% endblock %}
+{% block heading %}O'chirishni tasdiqlang{% endblock %}
+
+{% block content %}
+<div class="max-w-lg">
+  <div class="card card-p sm:!p-6">
+    <div class="flex items-center gap-3 mb-5">
+      <span class="icon-chip" style="background:color-mix(in srgb,var(--expense) 14%,transparent); color:var(--expense)">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      </span>
+      <div>
+        <h3 class="font-semibold">Haqiqatan o'chirmoqchimisiz?</h3>
+        <p class="text-sm muted">"{{ object }}" — bu amalni ortga qaytarib bo'lmaydi.</p>
+      </div>
+    </div>
+    <form method="post" class="flex gap-3">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><i data-lucide="trash-2" class="w-4 h-4"></i> O'chirish</button>
+      <a href="javascript:history.back()" class="btn btn-soft">Bekor qilish</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

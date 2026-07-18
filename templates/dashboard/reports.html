@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Hisobotlar — MyHisobchi{% endblock %}
+{% block heading %}Hisobotlar{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 {% if per_currency|length > 1 %}sm:grid-cols-2{% endif %} gap-4 sm:gap-5 mb-4 sm:mb-5">
+  {% for cur in per_currency %}
+  <div class="stat-card">
+    <div class="flex items-center justify-between">
+      <span class="text-sm muted">Balans · {{ cur.symbol }}</span>
+      <span class="badge" style="background:color-mix(in srgb,var(--primary) 12%,transparent); color:var(--primary-strong)">{{ cur.code }}</span>
+    </div>
+    <div class="text-2xl font-bold mt-2 tracking-tight" style="color:{% if cur.balance < 0 %}var(--expense){% endif %}">{{ cur.balance|floatformat:0|intcomma }} <span class="text-sm font-normal muted">{{ cur.symbol }}</span></div>
+    <div class="flex gap-4 mt-3 text-sm">
+      <span style="color:var(--income)">↑ {{ cur.month_income|floatformat:0|intcomma }}</span>
+      <span style="color:var(--expense)">↓ {{ cur.month_expense|floatformat:0|intcomma }}</span>
+      <span class="muted">oylik</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="stat-card mb-4 sm:mb-5">
+  <h3 class="font-semibold mb-5">Yillik daromad / xarajat</h3>
+  <canvas id="yearChart" height="120"></canvas>
+</div>
+
+<div class="card card-p">
+  <h3 class="font-semibold mb-4">Oylar kesimida</h3>
+  <div class="overflow-x-auto -mx-1">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left muted" style="border-bottom:1px solid var(--border)">
+          <th class="py-2.5 font-medium">Oy</th>
+          <th class="text-right font-medium">Daromad</th>
+          <th class="text-right font-medium">Xarajat</th>
+          <th class="text-right font-medium">Foyda</th>
+        </tr>
+      </thead>
+      <tbody id="monthTable"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const monthly = {{ monthly_json|safe }};
+  let chart;
+  function palette(){
+    const css = getComputedStyle(document.documentElement); const g = v => css.getPropertyValue(v).trim();
+    const dark = document.documentElement.classList.contains('dark');
+    return { income:g('--income'), expense:g('--expense'), grid: dark?'rgba(148,163,184,.12)':'rgba(100,116,139,.14)', tick:g('--muted') };
+  }
+  function draw(){
+    if (chart) chart.destroy();
+    const p = palette(); Chart.defaults.font.family="'Inter',sans-serif";
+    chart = new Chart(document.getElementById('yearChart'), {
+      type:'line',
+      data:{ labels:monthly.labels, datasets:[
+        { label:'Daromad', data:monthly.income, borderColor:p.income, backgroundColor:p.income+'22', fill:true, tension:.4, pointRadius:2, borderWidth:2.5 },
+        { label:'Xarajat', data:monthly.expense, borderColor:p.expense, backgroundColor:p.expense+'22', fill:true, tension:.4, pointRadius:2, borderWidth:2.5 },
+      ]},
+      options:{ responsive:true, plugins:{ legend:{ labels:{ color:p.tick, usePointStyle:true, pointStyle:'circle', padding:16 } } },
+        scales:{ x:{ grid:{ display:false }, ticks:{ color:p.tick } }, y:{ border:{display:false}, grid:{ color:p.grid }, ticks:{ color:p.tick } } } }
+    });
+  }
+  draw(); window.addEventListener('themechange', draw);
+
+  const tbody = document.getElementById('monthTable');
+  const fmt = n => n.toLocaleString('ru-RU');
+  monthly.labels.forEach((label, i) => {
+    const inc = monthly.income[i], exp = monthly.expense[i], profit = inc - exp;
+    tbody.insertAdjacentHTML('beforeend',
+      `<tr style="border-bottom:1px solid var(--border)">
+        <td class="py-2.5">${label}</td>
+        <td class="text-right" style="color:var(--income)">${fmt(inc)}</td>
+        <td class="text-right" style="color:var(--expense)">${fmt(exp)}</td>
+        <td class="text-right font-semibold">${fmt(profit)}</td>
+      </tr>`);
+  });
+</script>
+{% endblock %}

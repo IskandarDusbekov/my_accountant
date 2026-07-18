@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}To'lov turlari — MyHisobchi{% endblock %}
+{% block heading %}To'lov turlari{% endblock %}
+
+{% block content %}
+<div class="flex justify-end mb-5">
+  <a href="{% url 'finance:payment_type_add' %}" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i> To'lov turi qo'shish</a>
+</div>
+
+<div class="card max-w-xl">
+  <div class="divide-y" style="border-color:var(--border)">
+    {% for item in items %}
+    <div class="flex items-center justify-between p-3.5 sm:px-5">
+      <span class="flex items-center gap-2.5 text-sm">
+        <span class="icon-chip !w-9 !h-9" style="background:var(--surface-2); color:var(--muted)"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
+        {{ item.name }}
+      </span>
+      <span class="flex shrink-0">
+        <a href="{% url 'finance:payment_type_edit' item.pk %}" class="icon-btn !w-9 !h-9"><i data-lucide="pencil" class="w-4 h-4"></i></a>
+        <a href="{% url 'finance:payment_type_delete' item.pk %}" class="icon-btn !w-9 !h-9 hover:!text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+      </span>
+    </div>
+    {% empty %}
+    <div class="py-14 text-center muted text-sm">To'lov turlari yo'q</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

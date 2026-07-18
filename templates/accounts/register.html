@@ -1,0 +1,36 @@
+{% extends 'accounts/auth_base.html' %}
+{% block title %}Ro'yxatdan o'tish — MyHisobchi{% endblock %}
+{% block content %}
+<h1 class="text-xl font-bold mb-1">Ro'yxatdan o'tish</h1>
+<p class="text-sm text-slate-500 mb-6">Yangi hisob yarating</p>
+
+<form method="post" class="space-y-4">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="rounded-lg bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 px-4 py-2 text-sm">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+  {% for field in form %}
+  <div>
+    <label class="block text-sm font-medium mb-1.5">{{ field.label }}</label>
+    {{ field }}
+    {% if field.errors %}
+      <p class="text-xs text-rose-600 mt-1">{{ field.errors|striptags }}</p>
+    {% endif %}
+    {% if field.help_text %}
+      <p class="text-xs text-slate-400 mt-1">{{ field.help_text|safe }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition">
+    Ro'yxatdan o'tish
+  </button>
+</form>
+
+<p class="text-sm text-center text-slate-500 mt-6">
+  Hisobingiz bormi?
+  <a href="{% url 'accounts:login' %}" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">Kiring</a>
+</p>
+{% endblock %}

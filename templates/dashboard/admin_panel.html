@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Admin panel — MyHisobchi{% endblock %}
+{% block heading %}Admin panel{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-5">
+  <p class="muted text-sm">Tizim bo'yicha umumiy ko'rsatkichlar</p>
+  <a href="/admin/" target="_blank" class="btn btn-soft"><i data-lucide="settings" class="w-4 h-4"></i> Django admin</a>
+</div>
+
+<!-- Foydalanuvchi ko'rsatkichlari -->
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+  <div class="stat-card">
+    <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--primary) 14%,transparent); color:var(--primary)"><i data-lucide="users" class="w-[18px] h-[18px]"></i></span>
+    <div class="text-2xl font-bold mt-3">{{ total_users|intcomma }}</div>
+    <div class="text-xs muted">Jami foydalanuvchi</div>
+  </div>
+  <div class="stat-card">
+    <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--income) 14%,transparent); color:var(--income)"><i data-lucide="user-check" class="w-[18px] h-[18px]"></i></span>
+    <div class="text-2xl font-bold mt-3">{{ approved|intcomma }}</div>
+    <div class="text-xs muted">Tasdiqlangan</div>
+  </div>
+  <div class="stat-card">
+    <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--warn) 14%,transparent); color:var(--warn)"><i data-lucide="user-cog" class="w-[18px] h-[18px]"></i></span>
+    <div class="text-2xl font-bold mt-3">{{ pending|intcomma }}</div>
+    <div class="text-xs muted">Kutilayotgan</div>
+  </div>
+  <div class="stat-card">
+    <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--info) 14%,transparent); color:var(--info)"><i data-lucide="mail-check" class="w-[18px] h-[18px]"></i></span>
+    <div class="text-2xl font-bold mt-3">{{ verified|intcomma }}</div>
+    <div class="text-xs muted">Email tasdiqlagan</div>
+  </div>
+  <div class="stat-card">
+    <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,#0ea5e9 16%,transparent); color:#0ea5e9"><i data-lucide="send" class="w-[18px] h-[18px]"></i></span>
+    <div class="text-2xl font-bold mt-3">{{ telegram_linked|intcomma }}</div>
+    <div class="text-xs muted">Telegram ulagan</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 mt-4 sm:mt-5">
+  <!-- O'sish grafigi -->
+  <div class="lg:col-span-2 stat-card">
+    <h3 class="font-semibold mb-5">Foydalanuvchilar o'sishi <span class="text-xs muted font-normal">(oxirgi 6 oy)</span></h3>
+    <canvas id="growthChart" height="120"></canvas>
+  </div>
+  <!-- Yozuvlar soni -->
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4">Yozuvlar</h3>
+    <div class="space-y-3 text-sm">
+      <div class="flex justify-between"><span class="muted">Daromadlar</span><b>{{ counts.income|intcomma }}</b></div>
+      <div class="flex justify-between"><span class="muted">Xarajatlar</span><b>{{ counts.expense|intcomma }}</b></div>
+      <div class="flex justify-between"><span class="muted">Qarz kontaktlari</span><b>{{ counts.contacts|intcomma }}</b></div>
+      <div class="flex justify-between"><span class="muted">Qarz operatsiyalari</span><b>{{ counts.entries|intcomma }}</b></div>
+    </div>
+    <h3 class="font-semibold mt-5 mb-3">Umumiy aylanma</h3>
+    <div class="space-y-2 text-sm">
+      {% for f in finance %}
+      <div class="flex justify-between items-center">
+        <span class="badge" style="background:color-mix(in srgb,var(--primary) 12%,transparent); color:var(--primary-strong)">{{ f.code }}</span>
+        <span><span style="color:var(--income)">+{{ f.income|floatformat:0|intcomma }}</span> / <span style="color:var(--expense)">−{{ f.expense|floatformat:0|intcomma }}</span></span>
+      </div>
+      {% empty %}<div class="muted">Ma'lumot yo'q</div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Oxirgi ro'yxatdan o'tganlar + loginlar -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4">Yangi foydalanuvchilar</h3>
+    <div class="divide-y" style="border-color:var(--border)">
+      {% for u in recent_users %}
+      <div class="flex items-center gap-3 py-2.5">
+        <span class="grid place-items-center w-8 h-8 rounded-full text-xs font-bold text-white shrink-0" style="background:var(--primary)">{{ u.get_full_name|default:u.username|slice:":1"|upper }}</span>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-medium truncate">{{ u.get_full_name|default:u.username }}</div>
+          <div class="text-xs muted">@{{ u.username }} · {{ u.date_joined|date:"d.m.Y" }}</div>
+        </div>
+        {% if u.status == 'approved' %}<span class="badge badge-green">faol</span>
+        {% elif u.status == 'pending' %}<span class="badge badge-amber">kutmoqda</span>
+        {% else %}<span class="badge badge-red">rad</span>{% endif %}
+      </div>
+      {% empty %}<div class="py-6 text-center muted text-sm">Yo'q</div>{% endfor %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4">Oxirgi kirishlar</h3>
+    <div class="divide-y" style="border-color:var(--border)">
+      {% for l in recent_logins %}
+      <div class="flex items-center gap-3 py-2.5">
+        <span class="icon-chip !w-8 !h-8" style="background:var(--surface-2); color:var(--muted)"><i data-lucide="log-in" class="w-4 h-4"></i></span>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-medium truncate">{{ l.user.get_full_name|default:l.user.username }}</div>
+          <div class="text-xs muted">{{ l.ip_address|default:"—" }} · {{ l.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+      </div>
+      {% empty %}<div class="py-6 text-center muted text-sm">Yo'q</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const growth = {{ growth_json|safe }};
+  let chart;
+  function draw(){
+    const css = getComputedStyle(document.documentElement); const g=v=>css.getPropertyValue(v).trim();
+    const dark = document.documentElement.classList.contains('dark');
+    const grid = dark?'rgba(148,163,184,.12)':'rgba(100,116,139,.14)'; const tick=g('--muted');
+    if (chart) chart.destroy();
+    Chart.defaults.font.family="'Inter',sans-serif";
+    chart = new Chart(document.getElementById('growthChart'), {
+      type:'bar',
+      data:{ labels:growth.labels, datasets:[{ label:'Ro‘yxatdan o‘tganlar', data:growth.data, backgroundColor:g('--primary'), borderRadius:7, maxBarThickness:32 }] },
+      options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{display:false}, ticks:{color:tick} }, y:{ border:{display:false}, grid:{color:grid}, ticks:{color:tick, precision:0} } } }
+    });
+  }
+  draw(); window.addEventListener('themechange', draw);
+</script>
+{% endblock %}

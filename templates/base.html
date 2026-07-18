@@ -1,0 +1,247 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="uz" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <title>{% block title %}MyHisobchi{% endblock %}</title>
+
+  <!-- Dark mode ni flash'siz o'rnatish -->
+  <script>
+    if (localStorage.theme === 'dark' ||
+        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ---------- Dizayn tizimi (design tokens) ---------- */
+    :root{
+      --bg:#f3f4f8; --surface:#ffffff; --surface-2:#f7f8fb;
+      --border:#e7e9ef; --border-strong:#d7dae3;
+      --text:#0f172a; --muted:#667085; --faint:#94a3b8;
+      --primary:#4f46e5; --primary-strong:#4338ca;
+      --income:#059669; --expense:#e11d48; --warn:#d97706; --info:#0284c7;
+      --ring:rgba(99,102,241,.35);
+      --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+      --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px -14px rgba(16,24,40,.22);
+      --shadow-lg:0 12px 40px -18px rgba(16,24,40,.30);
+    }
+    html.dark{
+      --bg:#0a0f1d; --surface:#111a2e; --surface-2:#0e1626;
+      --border:#1f2b45; --border-strong:#2a3a5c;
+      --text:#e8edf6; --muted:#93a1bb; --faint:#64748b;
+      --primary:#6366f1; --primary-strong:#818cf8;
+      --income:#34d399; --expense:#fb7185; --warn:#fbbf24; --info:#38bdf8;
+      --ring:rgba(129,140,248,.35);
+      --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px -18px rgba(0,0,0,.6);
+      --shadow-lg:0 16px 50px -20px rgba(0,0,0,.7);
+    }
+    *{ -webkit-tap-highlight-color: transparent; }
+    body{ font-family:'Inter','Segoe UI Variable Text','Segoe UI',ui-sans-serif,system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif; background:var(--bg); color:var(--text); }
+    ::-webkit-scrollbar{width:9px;height:9px}
+    ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:9px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--faint)}
+
+    /* ---------- Komponentlar ---------- */
+    .card{ background:var(--surface); border:1px solid var(--border); border-radius:1.15rem; box-shadow:var(--shadow-sm); }
+    .card-p{ padding:1.25rem; }
+    .stat-card{ background:var(--surface); border:1px solid var(--border); border-radius:1.15rem; padding:1.25rem; box-shadow:var(--shadow-sm); transition:transform .18s, box-shadow .18s, border-color .18s; }
+    .stat-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow); border-color:var(--border-strong); }
+
+    .icon-chip{ display:inline-flex; align-items:center; justify-content:center; width:2.5rem; height:2.5rem; border-radius:.85rem; flex-shrink:0; }
+
+    .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.5rem; font-weight:600; font-size:.875rem; line-height:1; padding:.7rem 1.1rem; border-radius:.85rem; transition:transform .12s, filter .15s, background .15s, border-color .15s; cursor:pointer; white-space:nowrap; }
+    .btn:active{ transform:scale(.97); }
+    .btn-primary{ background:var(--primary); color:#fff; box-shadow:0 6px 16px -8px var(--primary); }
+    .btn-primary:hover{ filter:brightness(1.08); }
+    .btn-soft{ background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+    .btn-soft:hover{ border-color:var(--border-strong); background:var(--surface); }
+    .btn-danger{ background:var(--expense); color:#fff; }
+    .btn-danger:hover{ filter:brightness(1.06); }
+
+    .icon-btn{ display:inline-flex; align-items:center; justify-content:center; width:2.5rem; height:2.5rem; border-radius:.8rem; color:var(--muted); transition:background .15s,color .15s; }
+    .icon-btn:hover{ background:var(--surface-2); color:var(--text); }
+
+    .badge{ display:inline-flex; align-items:center; gap:.3rem; font-size:.72rem; font-weight:600; padding:.2rem .6rem; border-radius:999px; }
+    .badge-green{ background:color-mix(in srgb,var(--income) 14%,transparent); color:var(--income); }
+    .badge-red{ background:color-mix(in srgb,var(--expense) 14%,transparent); color:var(--expense); }
+    .badge-amber{ background:color-mix(in srgb,var(--warn) 16%,transparent); color:var(--warn); }
+
+    .field-input{ width:100%; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); padding:.7rem .9rem; border-radius:.8rem; outline:none; transition:border-color .15s, box-shadow .15s; }
+    .field-input:focus{ border-color:var(--primary); box-shadow:0 0 0 4px var(--ring); }
+
+    .page-title{ font-size:1.25rem; font-weight:700; letter-spacing:-.01em; }
+    .muted{ color:var(--muted); }
+    .divider{ border-top:1px solid var(--border); }
+
+    /* ---------- Navigatsiya ---------- */
+    .nav-link{ display:flex; align-items:center; gap:.7rem; padding:.65rem .8rem; border-radius:.8rem; color:var(--muted); font-weight:500; font-size:.9rem; transition:background .15s,color .15s; }
+    .nav-link:hover{ background:var(--surface-2); color:var(--text); }
+    .nav-link svg{ width:1.15rem; height:1.15rem; }
+    .nav-active{ background:color-mix(in srgb,var(--primary) 12%,transparent); color:var(--primary-strong); font-weight:600; }
+    html.dark .nav-active{ color:var(--primary-strong); }
+
+    /* Mobil pastki navigatsiya */
+    .mobile-tab{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15rem; flex:1; padding:.5rem 0; color:var(--faint); font-size:.66rem; font-weight:600; transition:color .15s; }
+    .mobile-tab svg{ width:1.35rem; height:1.35rem; }
+    .mobile-tab.active{ color:var(--primary-strong); }
+
+    @keyframes toastIn{ from{ opacity:0; transform:translateY(-8px);} to{ opacity:1; transform:translateY(0);} }
+    .toast{ animation:toastIn .25s ease; }
+  </style>
+</head>
+<body class="h-full antialiased">
+
+{% block body %}
+<div class="min-h-full lg:flex">
+
+  <!-- ============ Sidebar (desktop + mobil drawer) ============ -->
+  <aside id="sidebar"
+         class="fixed inset-y-0 left-0 z-50 w-[264px] -translate-x-full lg:translate-x-0
+                transform transition-transform duration-250 ease-out"
+         style="background:var(--surface); border-right:1px solid var(--border);">
+    <div class="flex items-center gap-2.5 h-16 px-5" style="border-bottom:1px solid var(--border);">
+      <span class="grid place-items-center w-9 h-9 rounded-xl text-lg" style="background:color-mix(in srgb,var(--primary) 14%,transparent)">💰</span>
+      <span class="font-extrabold text-[17px] tracking-tight">MyHisobchi</span>
+    </div>
+    <nav class="p-3.5 space-y-1 overflow-y-auto" style="height:calc(100% - 4rem)">
+      <p class="px-3 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wider" style="color:var(--faint)">Asosiy</p>
+      {% url 'dashboard:index' as u %}
+      <a href="{{ u }}" class="nav-link {% if request.path == u %}nav-active{% endif %}">
+        <i data-lucide="layout-dashboard"></i> Dashboard</a>
+      <a href="{% url 'finance:income_list' %}" class="nav-link {% if '/income' in request.path %}nav-active{% endif %}">
+        <i data-lucide="trending-up"></i> Daromadlar</a>
+      <a href="{% url 'finance:expense_list' %}" class="nav-link {% if '/expense' in request.path %}nav-active{% endif %}">
+        <i data-lucide="trending-down"></i> Xarajatlar</a>
+      <a href="{% url 'finance:debt_list' %}" class="nav-link {% if '/debts' in request.path %}nav-active{% endif %}">
+        <i data-lucide="handshake"></i> Qarzlar</a>
+      <a href="{% url 'finance:budget_list' %}" class="nav-link {% if '/budgets' in request.path %}nav-active{% endif %}">
+        <i data-lucide="target"></i> Budjet</a>
+
+      <p class="px-3 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-wider" style="color:var(--faint)">Tahlil</p>
+      <a href="{% url 'dashboard:reports' %}" class="nav-link {% if '/reports' in request.path %}nav-active{% endif %}">
+        <i data-lucide="file-bar-chart"></i> Hisobotlar</a>
+      <a href="{% url 'dashboard:analytics' %}" class="nav-link {% if '/analytics' in request.path %}nav-active{% endif %}">
+        <i data-lucide="line-chart"></i> Analitika</a>
+
+      <p class="px-3 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-wider" style="color:var(--faint)">Sozlamalar</p>
+      <a href="{% url 'finance:category_list' %}" class="nav-link {% if '/categories' in request.path %}nav-active{% endif %}">
+        <i data-lucide="tags"></i> Kategoriyalar</a>
+      <a href="{% url 'finance:payment_type_list' %}" class="nav-link {% if '/payment-types' in request.path %}nav-active{% endif %}">
+        <i data-lucide="credit-card"></i> To'lov turlari</a>
+      <a href="{% url 'accounts:telegram_connect' %}" class="nav-link {% if '/telegram' in request.path %}nav-active{% endif %}">
+        <i data-lucide="send"></i> Telegram</a>
+
+      {% if request.user.is_admin_role %}
+      <p class="px-3 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-wider" style="color:var(--faint)">Administrator</p>
+      <a href="{% url 'dashboard:admin_panel' %}" class="nav-link {% if '/admin-panel' in request.path %}nav-active{% endif %}">
+        <i data-lucide="shield"></i> Admin panel</a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <!-- Backdrop (mobil drawer) -->
+  <div id="backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-sm lg:hidden"></div>
+
+  <!-- ============ Asosiy qism ============ -->
+  <div class="flex-1 lg:ml-[264px] flex flex-col min-h-screen">
+    <!-- Topbar -->
+    <header class="sticky top-0 z-30 h-16 flex items-center gap-3 px-4 sm:px-6"
+            style="background:color-mix(in srgb,var(--surface) 82%,transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--border);">
+      <button id="menuBtn" class="icon-btn lg:hidden -ml-1"><i data-lucide="menu"></i></button>
+      <div class="page-title truncate">{% block heading %}{% endblock %}</div>
+      <div class="flex items-center gap-1.5 ml-auto">
+        {% if usd_rate %}
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium" style="background:var(--surface-2)" title="Markaziy Bank kursi · {{ usd_rate.date }}">
+          <span style="color:var(--income)">$</span>
+          <span>{{ usd_rate.rate|floatformat:0|intcomma }}</span>
+          {% if usd_rate.diff > 0 %}<i data-lucide="trending-up" class="w-3.5 h-3.5" style="color:var(--income)"></i>
+          {% elif usd_rate.diff < 0 %}<i data-lucide="trending-down" class="w-3.5 h-3.5" style="color:var(--expense)"></i>{% endif %}
+        </div>
+        {% endif %}
+        <button id="themeBtn" class="icon-btn" title="Rejim">
+          <i data-lucide="sun" class="hidden dark:block"></i>
+          <i data-lucide="moon" class="block dark:hidden"></i>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 pl-2 pr-1">
+          <span class="grid place-items-center w-8 h-8 rounded-full text-xs font-bold text-white" style="background:var(--primary)">
+            {{ request.user.get_full_name|default:request.user.username|slice:":1"|upper }}
+          </span>
+          <span class="text-sm font-medium max-w-[140px] truncate">{{ request.user.get_full_name|default:request.user.username }}</span>
+        </div>
+        <a href="{% url 'accounts:logout' %}" class="icon-btn" title="Chiqish"><i data-lucide="log-out"></i></a>
+      </div>
+    </header>
+
+    <!-- Messages (toast) -->
+    {% if messages %}
+    <div class="px-4 sm:px-6 pt-4 space-y-2" id="toasts">
+      {% for m in messages %}
+      <div class="toast card card-p !py-3 flex items-center gap-3 text-sm"
+           style="border-left:4px solid {% if m.tags == 'success' %}var(--income){% elif m.tags == 'warning' %}var(--warn){% elif m.tags == 'error' %}var(--expense){% else %}var(--info){% endif %};">
+        <i data-lucide="{% if m.tags == 'success' %}check-circle{% elif m.tags == 'warning' %}alert-triangle{% elif m.tags == 'error' %}x-circle{% else %}info{% endif %}"
+           class="w-5 h-5 shrink-0"
+           style="color:{% if m.tags == 'success' %}var(--income){% elif m.tags == 'warning' %}var(--warn){% elif m.tags == 'error' %}var(--expense){% else %}var(--info){% endif %}"></i>
+        <span>{{ m }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="flex-1 p-4 sm:p-6 pb-24 lg:pb-6">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- ============ Mobil pastki navigatsiya ============ -->
+<nav class="fixed bottom-0 inset-x-0 z-40 lg:hidden flex px-1"
+     style="background:color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter:blur(12px); border-top:1px solid var(--border); padding-bottom:env(safe-area-inset-bottom);">
+  <a href="{% url 'dashboard:index' %}" class="mobile-tab {% if request.path == '/' %}active{% endif %}"><i data-lucide="layout-dashboard"></i>Bosh</a>
+  <a href="{% url 'finance:income_list' %}" class="mobile-tab {% if '/income' in request.path %}active{% endif %}"><i data-lucide="trending-up"></i>Daromad</a>
+  <a href="{% url 'finance:expense_list' %}" class="mobile-tab {% if '/expense' in request.path %}active{% endif %}"><i data-lucide="trending-down"></i>Xarajat</a>
+  <a href="{% url 'finance:debt_list' %}" class="mobile-tab {% if '/debts' in request.path %}active{% endif %}"><i data-lucide="handshake"></i>Qarz</a>
+  <button id="moreBtn" class="mobile-tab"><i data-lucide="menu"></i>Ko'proq</button>
+</nav>
+{% endblock %}
+
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('backdrop');
+  const openNav = () => { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); };
+  const closeNav = () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); };
+  document.getElementById('menuBtn')?.addEventListener('click', openNav);
+  document.getElementById('moreBtn')?.addEventListener('click', openNav);
+  backdrop?.addEventListener('click', closeNav);
+
+  // Theme toggle
+  document.getElementById('themeBtn')?.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    localStorage.theme = dark ? 'dark' : 'light';
+    window.dispatchEvent(new Event('themechange'));
+  });
+
+  // Toast auto-dismiss
+  setTimeout(() => {
+    document.querySelectorAll('#toasts .toast').forEach(t => {
+      t.style.transition = 'opacity .4s, transform .4s';
+      t.style.opacity = '0'; t.style.transform = 'translateY(-8px)';
+      setTimeout(() => t.remove(), 400);
+    });
+  }, 4500);
+
+  const renderIcons = () => window.lucide && lucide.createIcons();
+  window.addEventListener('DOMContentLoaded', renderIcons);
+  renderIcons();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

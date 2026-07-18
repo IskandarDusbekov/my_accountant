@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Kategoriyalar — MyHisobchi{% endblock %}
+{% block heading %}Kategoriyalar{% endblock %}
+
+{% block content %}
+<div class="flex justify-end mb-5">
+  <a href="{% url 'finance:category_add' %}" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i> Kategoriya qo'shish</a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4 flex items-center gap-2" style="color:var(--income)"><i data-lucide="trending-up" class="w-4 h-4"></i> Daromad kategoriyalari</h3>
+    <div class="divide-y" style="border-color:var(--border)">
+      {% for item in items %}{% if item.kind == 'income' %}
+      <div class="flex items-center justify-between py-2.5">
+        <span class="text-sm">{{ item.name }}</span>
+        <span class="flex shrink-0">
+          <a href="{% url 'finance:category_edit' item.pk %}" class="icon-btn !w-8 !h-8"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></a>
+          <a href="{% url 'finance:category_delete' item.pk %}" class="icon-btn !w-8 !h-8 hover:!text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></a>
+        </span>
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4 flex items-center gap-2" style="color:var(--expense)"><i data-lucide="trending-down" class="w-4 h-4"></i> Xarajat kategoriyalari</h3>
+    <div class="divide-y" style="border-color:var(--border)">
+      {% for item in items %}{% if item.kind == 'expense' %}
+      <div class="flex items-center justify-between py-2.5">
+        <span class="text-sm">{{ item.name }}</span>
+        <span class="flex shrink-0">
+          <a href="{% url 'finance:category_edit' item.pk %}" class="icon-btn !w-8 !h-8"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></a>
+          <a href="{% url 'finance:category_delete' item.pk %}" class="icon-btn !w-8 !h-8 hover:!text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></a>
+        </span>
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
