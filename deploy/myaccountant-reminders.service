@@ -1,0 +1,13 @@
+# Qarz eslatmalarini yuboruvchi bir martalik xizmat (timer bilan chaqiriladi).
+# Yo'llarni o'z serveringizga moslang.
+
+[Unit]
+Description=My Accountant — qarz eslatmalarini yuborish
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/my_accountant
+ExecStart=/var/www/my_accountant/venv/bin/python manage.py send_debt_reminders --days 3

@@ -1,0 +1,18 @@
+# Eslatmalarni har kuni soat 09:00 da yuboradi.
+# O'rnatish:
+#   sudo cp deploy/myaccountant-reminders.service /etc/systemd/system/
+#   sudo cp deploy/myaccountant-reminders.timer   /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now myaccountant-reminders.timer
+# Tekshirish:
+#   systemctl list-timers | grep myaccountant
+
+[Unit]
+Description=My Accountant qarz eslatmalari uchun kunlik timer
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

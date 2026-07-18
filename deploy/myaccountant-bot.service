@@ -1,0 +1,27 @@
+# Telegram botni doimiy ishlatuvchi systemd xizmati (long-polling).
+# O'rnatish:
+#   sudo cp deploy/myaccountant-bot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now myaccountant-bot
+# Loglarni ko'rish:
+#   journalctl -u myaccountant-bot -f
+#
+# Quyidagi yo'llarni o'z serveringizga moslang (User, WorkingDirectory, ExecStart).
+
+[Unit]
+Description=My Accountant Telegram bot (long-polling)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/my_accountant
+# .env fayl shu papkada bo'lsa, python-decouple avtomatik o'qiydi
+ExecStart=/var/www/my_accountant/venv/bin/python manage.py telegram_bot
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

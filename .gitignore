@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generatsiya qilinadigan / lokal (commit qilinmaydi)
+staticfiles/
+media/
+.claude/

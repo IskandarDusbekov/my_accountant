@@ -1,0 +1,16 @@
+# Kursni har kuni 2 marta yangilaydi (10:00 va 16:00).
+# O'rnatish:
+#   sudo cp deploy/myaccountant-rates.service /etc/systemd/system/
+#   sudo cp deploy/myaccountant-rates.timer   /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now myaccountant-rates.timer
+
+[Unit]
+Description=My Accountant kurs yangilash uchun timer
+
+[Timer]
+OnCalendar=*-*-* 10,16:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
