@@ -1,10 +1,18 @@
 import json
 
+from django.shortcuts import render
 from django.views.generic import TemplateView
 
 from accounts.mixins import AdminRequiredMixin, ApprovedUserMixin
 
 from . import services
+
+
+def home(request):
+    """Bosh sahifa: mehmonga tanishtiruv (landing), kirganga dashboard."""
+    if request.user.is_authenticated:
+        return DashboardView.as_view()(request)
+    return render(request, 'landing.html')
 
 
 class DashboardView(ApprovedUserMixin, TemplateView):

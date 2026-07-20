@@ -5,7 +5,7 @@ from . import admin_views, views
 app_name = 'dashboard'
 
 urlpatterns = [
-    path('', views.DashboardView.as_view(), name='index'),
+    path('', views.home, name='index'),
     path('reports/', views.ReportsView.as_view(), name='reports'),
     path('analytics/', views.AnalyticsView.as_view(), name='analytics'),
 

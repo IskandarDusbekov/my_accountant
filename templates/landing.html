@@ -1,0 +1,331 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz" class="h-full scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="MyHisobchi — daromad, xarajat va qarzlarni oson yuritish uchun shaxsiy moliya tizimi. Telegram bot orqali bir zumda qo'shing.">
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <title>MyHisobchi — shaxsiy moliya hisobi</title>
+
+  <script>
+    if (localStorage.theme === 'dark' ||
+        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root{
+      --bg:#ffffff; --surface:#ffffff; --surface-2:#f7f8fb;
+      --border:#e7e9ef; --text:#0f172a; --muted:#667085; --faint:#94a3b8;
+      --primary:#4f46e5; --primary-strong:#4338ca;
+      --income:#059669; --expense:#e11d48; --info:#0284c7;
+      --shadow:0 1px 2px rgba(16,24,40,.04), 0 12px 34px -18px rgba(16,24,40,.28);
+    }
+    html.dark{
+      --bg:#0a0f1d; --surface:#111a2e; --surface-2:#0e1626;
+      --border:#1f2b45; --text:#e8edf6; --muted:#93a1bb; --faint:#64748b;
+      --primary:#6366f1; --primary-strong:#818cf8;
+      --income:#34d399; --expense:#fb7185; --info:#38bdf8;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 16px 44px -22px rgba(0,0,0,.7);
+    }
+    *{ -webkit-tap-highlight-color: transparent; }
+    body{ font-family:'Inter','Segoe UI Variable Text','Segoe UI',ui-sans-serif,system-ui,-apple-system,Roboto,Arial,sans-serif;
+          background:var(--bg); color:var(--text); }
+    .muted{ color:var(--muted); }
+    .card{ background:var(--surface); border:1px solid var(--border); border-radius:1.15rem; }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.5rem; font-weight:600;
+          font-size:.925rem; padding:.8rem 1.4rem; border-radius:.85rem; transition:transform .12s, filter .15s; white-space:nowrap; }
+    .btn:active{ transform:scale(.97); }
+    .btn-primary{ background:var(--primary); color:#fff; box-shadow:0 10px 24px -12px var(--primary); }
+    .btn-primary:hover{ filter:brightness(1.09); }
+    .btn-ghost{ background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+    .btn-ghost:hover{ background:var(--surface); }
+    .icon-chip{ display:inline-flex; align-items:center; justify-content:center; width:2.9rem; height:2.9rem; border-radius:.9rem; }
+    .feature{ background:var(--surface); border:1px solid var(--border); border-radius:1.15rem; padding:1.5rem;
+              transition:transform .2s, box-shadow .2s, border-color .2s; }
+    .feature:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+    .glow{ position:absolute; border-radius:9999px; filter:blur(90px); opacity:.5; pointer-events:none; z-index:0; }
+    html.dark .glow{ opacity:.28; }
+    @keyframes floatUp{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+    .reveal{ animation:floatUp .6s ease both; }
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- ============ Navbar ============ -->
+<header class="sticky top-0 z-40 backdrop-blur" style="background:color-mix(in srgb,var(--bg) 82%,transparent); border-bottom:1px solid var(--border)">
+  <div class="max-w-6xl mx-auto px-5 h-16 flex items-center gap-3">
+    <a href="/" class="flex items-center gap-2.5">
+      <span class="grid place-items-center w-9 h-9 rounded-xl text-lg" style="background:color-mix(in srgb,var(--primary) 14%,transparent)">💰</span>
+      <span class="font-extrabold text-[17px] tracking-tight">MyHisobchi</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-6 ml-6 text-sm font-medium muted">
+      <a href="#imkoniyatlar" class="hover:text-[var(--text)] transition">Imkoniyatlar</a>
+      <a href="#qanday" class="hover:text-[var(--text)] transition">Qanday ishlaydi</a>
+      <a href="#bot" class="hover:text-[var(--text)] transition">Telegram bot</a>
+    </nav>
+    <div class="flex items-center gap-2 ml-auto">
+      <button id="themeBtn" class="grid place-items-center w-10 h-10 rounded-xl muted hover:bg-[var(--surface-2)] transition" title="Rejim"></button>
+      <a href="{% url 'accounts:login' %}" class="btn btn-ghost !py-2.5 !px-4 text-sm">Kirish</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary !py-2.5 !px-4 text-sm hidden sm:inline-flex">Boshlash</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ Hero ============ -->
+<section class="relative overflow-hidden">
+  <div class="glow w-[420px] h-[420px] -top-24 -left-24" style="background:var(--primary)"></div>
+  <div class="glow w-[380px] h-[380px] top-10 -right-24" style="background:var(--income)"></div>
+
+  <div class="relative max-w-6xl mx-auto px-5 pt-16 pb-14 sm:pt-24 sm:pb-20 grid lg:grid-cols-2 gap-12 items-center">
+    <div class="reveal">
+      <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full mb-5"
+            style="background:color-mix(in srgb,var(--primary) 12%,transparent); color:var(--primary-strong)">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Bepul · O'zbek tilida
+      </span>
+      <h1 class="text-[2.1rem] sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
+        Pulingiz qayerga<br>ketayotganini <span style="color:var(--primary-strong)">biling</span>
+      </h1>
+      <p class="mt-5 text-base sm:text-lg muted leading-relaxed max-w-lg">
+        Daromad, xarajat va qarzlarni bir joyda yuriting. Telegram bot orqali
+        bir zumda yozib qo'ying — kompyuter ochish shart emas.
+      </p>
+      <div class="flex flex-wrap gap-3 mt-8">
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary">
+          <i data-lucide="rocket" class="w-4 h-4"></i> Bepul boshlash
+        </a>
+        <a href="#qanday" class="btn btn-ghost">
+          <i data-lucide="play-circle" class="w-4 h-4"></i> Qanday ishlaydi?
+        </a>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-7 text-sm muted">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4" style="color:var(--income)"></i> Shifrlangan</span>
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="wallet" class="w-4 h-4" style="color:var(--income)"></i> UZS va USD</span>
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="zap" class="w-4 h-4" style="color:var(--income)"></i> 1 daqiqada ro'yxatdan o'tish</span>
+      </div>
+    </div>
+
+    <!-- Ilova ko'rinishi (mockup) -->
+    <div class="reveal" style="animation-delay:.12s">
+      <div class="card p-5 sm:p-6" style="box-shadow:var(--shadow)">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <div class="text-xs muted">Balans</div>
+            <div class="text-3xl font-extrabold tracking-tight mt-0.5">12 480 000 <span class="text-base font-medium muted">so'm</span></div>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background:color-mix(in srgb,var(--primary) 12%,transparent); color:var(--primary-strong)">UZS</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 mb-5">
+          <div class="rounded-xl p-3" style="background:var(--surface-2)">
+            <div class="text-xs muted">Shu oy daromad</div>
+            <div class="font-bold mt-0.5" style="color:var(--income)">+4 200 000</div>
+          </div>
+          <div class="rounded-xl p-3" style="background:var(--surface-2)">
+            <div class="text-xs muted">Shu oy xarajat</div>
+            <div class="font-bold mt-0.5" style="color:var(--expense)">−1 850 000</div>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--income) 13%,transparent); color:var(--income)"><i data-lucide="arrow-down-left" class="w-4 h-4"></i></span>
+            <div class="flex-1 min-w-0"><div class="text-sm font-medium">Savdo</div><div class="text-xs muted">Bugun</div></div>
+            <div class="text-sm font-semibold" style="color:var(--income)">+750 000</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--expense) 13%,transparent); color:var(--expense)"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
+            <div class="flex-1 min-w-0"><div class="text-sm font-medium">Transport</div><div class="text-xs muted">Kecha</div></div>
+            <div class="text-sm font-semibold" style="color:var(--expense)">−45 000</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--primary) 13%,transparent); color:var(--primary-strong)"><i data-lucide="handshake" class="w-4 h-4"></i></span>
+            <div class="flex-1 min-w-0"><div class="text-sm font-medium">Aziz aka</div><div class="text-xs muted">Qarz berdim</div></div>
+            <div class="text-sm font-semibold" style="color:var(--primary-strong)">1 500 000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Imkoniyatlar ============ -->
+<section id="imkoniyatlar" class="py-16 sm:py-24" style="background:var(--surface-2)">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Kerakli hamma narsa</h2>
+      <p class="mt-3 muted">Ortiqcha murakkablik yo'q — kundalik hisob uchun tayyor vositalar.</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div class="feature">
+        <span class="icon-chip" style="background:color-mix(in srgb,var(--income) 13%,transparent); color:var(--income)"><i data-lucide="trending-up" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">Daromad va xarajat</h3>
+        <p class="text-sm muted leading-relaxed">Kategoriyalar bo'yicha yozib boring. Qayerga ko'p pul ketayotganini darhol ko'rasiz.</p>
+      </div>
+      <div class="feature">
+        <span class="icon-chip" style="background:color-mix(in srgb,var(--primary) 13%,transparent); color:var(--primary-strong)"><i data-lucide="handshake" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">Qarz daftari</h3>
+        <p class="text-sm muted leading-relaxed">Kim qancha qarzdor — bitta kartada. Chek rasmini biriktiring, qarshi tomonni ulang, u ham ko'rib borsin.</p>
+      </div>
+      <div class="feature">
+        <span class="icon-chip" style="background:color-mix(in srgb,var(--info) 13%,transparent); color:var(--info)"><i data-lucide="coins" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">So'm va dollar alohida</h3>
+        <p class="text-sm muted leading-relaxed">Valyutalar hech qachon aralashmaydi. Markaziy bank kursi avtomatik yangilanadi.</p>
+      </div>
+      <div class="feature">
+        <span class="icon-chip" style="background:color-mix(in srgb,#0ea5e9 15%,transparent); color:#0ea5e9"><i data-lucide="send" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">Telegram bot</h3>
+        <p class="text-sm muted leading-relaxed">"50000 taksi" deb yozing — xarajat qo'shildi. Balansni ham botdan ko'rasiz.</p>
+      </div>
+      <div class="feature">
+        <span class="icon-chip" style="background:color-mix(in srgb,var(--primary) 13%,transparent); color:var(--primary-strong)"><i data-lucide="bar-chart-3" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">Hisobot va tahlil</h3>
+        <p class="text-sm muted leading-relaxed">Oylik grafiklar, kategoriya taqsimoti, foyda — bir qarashda tushunarli.</p>
+      </div>
+      <div class="feature">
+        <span class="icon-chip" style="background:color-mix(in srgb,var(--income) 13%,transparent); color:var(--income)"><i data-lucide="shield-check" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">Xavfsizlik</h3>
+        <p class="text-sm muted leading-relaxed">HTTPS shifrlash, telefon tasdig'i (OTP), kirish urinishlariga cheklov. Ma'lumotingiz faqat sizniki.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Qanday ishlaydi ============ -->
+<section id="qanday" class="py-16 sm:py-24">
+  <div class="max-w-5xl mx-auto px-5">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">3 qadamda boshlang</h2>
+      <p class="mt-3 muted">Ro'yxatdan o'tish bir daqiqadan kam vaqt oladi.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="card p-6 relative">
+        <span class="absolute top-5 right-6 text-4xl font-black" style="color:color-mix(in srgb,var(--primary) 14%,transparent)">1</span>
+        <span class="icon-chip" style="background:color-mix(in srgb,var(--primary) 13%,transparent); color:var(--primary-strong)"><i data-lucide="user-plus" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">Ro'yxatdan o'ting</h3>
+        <p class="text-sm muted leading-relaxed">Ism, foydalanuvchi nomi, telefon raqam va parol kiriting.</p>
+      </div>
+      <div class="card p-6 relative">
+        <span class="absolute top-5 right-6 text-4xl font-black" style="color:color-mix(in srgb,var(--primary) 14%,transparent)">2</span>
+        <span class="icon-chip" style="background:color-mix(in srgb,#0ea5e9 15%,transparent); color:#0ea5e9"><i data-lucide="smartphone" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">Telegramda tasdiqlang</h3>
+        <p class="text-sm muted leading-relaxed">Botni oching, «Raqamni ulashish» tugmasini bosing — kod keladi.</p>
+      </div>
+      <div class="card p-6 relative">
+        <span class="absolute top-5 right-6 text-4xl font-black" style="color:color-mix(in srgb,var(--primary) 14%,transparent)">3</span>
+        <span class="icon-chip" style="background:color-mix(in srgb,var(--income) 13%,transparent); color:var(--income)"><i data-lucide="check-circle" class="w-6 h-6"></i></span>
+        <h3 class="font-bold mt-4 mb-1.5">Yuritishni boshlang</h3>
+        <p class="text-sm muted leading-relaxed">Kodni kiriting va tayyor. Saytdan ham, botdan ham foydalaning.</p>
+      </div>
+    </div>
+
+    <p class="text-center text-sm muted mt-8">
+      <i data-lucide="info" class="w-4 h-4 inline align-text-bottom"></i>
+      Ro'yxatdan o'tish uchun Telegram hisobingiz bo'lishi kerak.
+    </p>
+  </div>
+</section>
+
+<!-- ============ Telegram bot ============ -->
+<section id="bot" class="py-16 sm:py-24" style="background:var(--surface-2)">
+  <div class="max-w-5xl mx-auto px-5 grid lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full mb-4"
+            style="background:color-mix(in srgb,#0ea5e9 14%,transparent); color:#0ea5e9">
+        <i data-lucide="send" class="w-3.5 h-3.5"></i> Telegram bot
+      </span>
+      <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">Xarajatni yo'lda turib yozing</h2>
+      <p class="mt-4 muted leading-relaxed">
+        Do'kondan chiqdingizmi? Botga bitta xabar yuboring — xarajat hisobga tushdi.
+        Balansni ko'rish, dollar kursi va qarz eslatmalari ham shu yerda.
+      </p>
+      <ul class="mt-6 space-y-3 text-sm">
+        <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0" style="color:var(--income)"></i> Tezkor daromad/xarajat qo'shish</li>
+        <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0" style="color:var(--income)"></i> Balans va oylik statistika</li>
+        <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0" style="color:var(--income)"></i> Markaziy bank dollar kursi</li>
+        <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0" style="color:var(--income)"></i> Qarzlar bo'yicha eslatma</li>
+      </ul>
+    </div>
+
+    <!-- Chat ko'rinishi -->
+    <div class="card p-5" style="box-shadow:var(--shadow)">
+      <div class="flex items-center gap-2.5 pb-4 mb-4" style="border-bottom:1px solid var(--border)">
+        <span class="grid place-items-center w-9 h-9 rounded-full text-white" style="background:#0ea5e9"><i data-lucide="bot" class="w-5 h-5"></i></span>
+        <div><div class="text-sm font-semibold">MyHisobchi bot</div><div class="text-xs muted">onlayn</div></div>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-end">
+          <div class="px-3.5 py-2 rounded-2xl rounded-br-md text-white max-w-[80%]" style="background:var(--primary)">50000 taksi</div>
+        </div>
+        <div class="flex">
+          <div class="px-3.5 py-2 rounded-2xl rounded-bl-md max-w-[85%]" style="background:var(--surface-2)">
+            ➖ <b>Xarajat qo'shildi</b><br>50 000 UZS · taksi
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <div class="px-3.5 py-2 rounded-2xl rounded-br-md text-white max-w-[80%]" style="background:var(--primary)">/balance</div>
+        </div>
+        <div class="flex">
+          <div class="px-3.5 py-2 rounded-2xl rounded-bl-md max-w-[85%]" style="background:var(--surface-2)">
+            💰 Balans: 12 480 000<br>📈 Oylik daromad: 4 200 000<br>📉 Oylik xarajat: 1 850 000
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="py-16 sm:py-24">
+  <div class="max-w-4xl mx-auto px-5">
+    <div class="relative overflow-hidden rounded-3xl px-7 py-12 sm:px-14 sm:py-16 text-center"
+         style="background:linear-gradient(135deg,var(--primary),#7c3aed)">
+      <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">Bugundan hisobga oling</h2>
+      <p class="mt-3 text-white/85 max-w-lg mx-auto">Bepul. Kartasiz. Bir daqiqada boshlaysiz.</p>
+      <a href="{% url 'accounts:register' %}"
+         class="btn mt-8 bg-white !text-slate-900 hover:!bg-slate-100 shadow-lg">
+        <i data-lucide="rocket" class="w-4 h-4"></i> Bepul ro'yxatdan o'tish
+      </a>
+      <p class="mt-4 text-sm text-white/75">
+        Hisobingiz bormi? <a href="{% url 'accounts:login' %}" class="underline font-medium text-white">Kirish</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Footer ============ -->
+<footer class="py-10" style="border-top:1px solid var(--border)">
+  <div class="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center gap-4">
+    <div class="flex items-center gap-2.5">
+      <span class="grid place-items-center w-8 h-8 rounded-lg text-base" style="background:color-mix(in srgb,var(--primary) 14%,transparent)">💰</span>
+      <span class="font-bold">MyHisobchi</span>
+    </div>
+    <p class="text-sm muted sm:ml-auto">© 2026 MyHisobchi — shaxsiy moliya hisobi</p>
+  </div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  function paintIcon(){
+    btn.innerHTML = root.classList.contains('dark')
+      ? '<i data-lucide="sun" class="w-5 h-5"></i>'
+      : '<i data-lucide="moon" class="w-5 h-5"></i>';
+    lucide.createIcons();
+  }
+  btn.addEventListener('click', () => {
+    root.classList.toggle('dark');
+    localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+    paintIcon();
+  });
+  lucide.createIcons();
+  paintIcon();
+</script>
+</body>
+</html>
