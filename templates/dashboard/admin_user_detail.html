@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ u.username }} — MyHisobchi{% endblock %}
+{% block heading %}Foydalanuvchi{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl space-y-4 sm:space-y-5">
+
+  <!-- Profil -->
+  <div class="stat-card">
+    <div class="flex items-start gap-4">
+      <span class="grid place-items-center w-14 h-14 rounded-2xl text-xl font-bold text-white shrink-0"
+            style="background:{% if u.status == 'approved' %}var(--primary){% elif u.status == 'pending' %}var(--warn){% else %}var(--expense){% endif %}">
+        {{ u.get_full_name|default:u.username|slice:":1"|upper }}
+      </span>
+      <div class="min-w-0 flex-1">
+        <h2 class="text-lg font-bold truncate">{{ u.get_full_name|default:u.username }}</h2>
+        <div class="text-sm muted">@{{ u.username }}</div>
+        <div class="flex flex-wrap gap-1.5 mt-2">
+          <span class="badge {% if u.status == 'approved' %}badge-green{% elif u.status == 'pending' %}badge-amber{% else %}badge-red{% endif %}">{{ u.get_status_display }}</span>
+          <span class="badge" style="background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary-strong)">{{ u.get_role_display }}</span>
+          {% if u.phone_verified %}<span class="badge badge-green"><i data-lucide="check" class="w-3 h-3"></i> tasdiqlangan</span>{% endif %}
+          {% if u.telegram_connected %}<span class="badge" style="background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)"><i data-lucide="send" class="w-3 h-3"></i> Telegram</span>{% endif %}
+          {% if u.is_superuser %}<span class="badge badge-red">superuser</span>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 divider text-sm">
+      <div><div class="text-xs muted">Telefon</div><div class="font-medium">{{ u.phone|default:"—" }}</div></div>
+      <div><div class="text-xs muted">Ro'yxatdan</div><div class="font-medium">{{ u.date_joined|date:"d.m.Y" }}</div></div>
+      <div><div class="text-xs muted">Oxirgi kirish</div><div class="font-medium">{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</div></div>
+      <div><div class="text-xs muted">Yozuvlar</div><div class="font-medium">{{ incomes }}/{{ expenses }}/{{ contacts }}</div></div>
+    </div>
+  </div>
+
+  <!-- Moliyaviy xulosa -->
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4">Moliyaviy xulosa</h3>
+    {% for c in summary %}
+    <div class="mb-4 last:mb-0">
+      <div class="text-xs muted mb-2">{{ c.symbol }} ({{ c.code }})</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="rounded-xl p-3" style="background:var(--surface-2)">
+          <div class="text-xs muted">Balans</div>
+          <div class="font-bold mt-0.5">{{ c.balance|floatformat:0|intcomma }}</div>
+        </div>
+        <div class="rounded-xl p-3" style="background:var(--surface-2)">
+          <div class="text-xs muted">Daromad</div>
+          <div class="font-bold mt-0.5" style="color:var(--income)">{{ c.income|floatformat:0|intcomma }}</div>
+        </div>
+        <div class="rounded-xl p-3" style="background:var(--surface-2)">
+          <div class="text-xs muted">Xarajat</div>
+          <div class="font-bold mt-0.5" style="color:var(--expense)">{{ c.expense|floatformat:0|intcomma }}</div>
+        </div>
+        <div class="rounded-xl p-3" style="background:var(--surface-2)">
+          <div class="text-xs muted">Qarz (olinadigan/to'lanadigan)</div>
+          <div class="font-bold mt-0.5 text-sm">{{ c.receivable|floatformat:0|intcomma }} / {{ c.payable|floatformat:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p class="muted text-sm">Ma'lumot yo'q</p>
+    {% endfor %}
+  </div>
+
+  <!-- Amallar -->
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4">Amallar</h3>
+    <div class="flex flex-wrap gap-2">
+      {% if u.status != 'approved' %}
+      <form method="post" action="{% url 'dashboard:admin_user_action' u.pk %}">{% csrf_token %}
+        <input type="hidden" name="action" value="approve">
+        <button class="btn btn-primary !py-2"><i data-lucide="check" class="w-4 h-4"></i> Faollashtirish</button>
+      </form>
+      {% endif %}
+      {% if u.status != 'rejected' and not u.is_superuser and u.pk != request.user.pk %}
+      <form method="post" action="{% url 'dashboard:admin_user_action' u.pk %}"
+            onsubmit="return confirm('Bloklashni tasdiqlaysizmi?')">{% csrf_token %}
+        <input type="hidden" name="action" value="block">
+        <button class="btn btn-danger !py-2"><i data-lucide="ban" class="w-4 h-4"></i> Bloklash</button>
+      </form>
+      {% endif %}
+      {% if not u.is_admin_role %}
+      <form method="post" action="{% url 'dashboard:admin_user_action' u.pk %}">{% csrf_token %}
+        <input type="hidden" name="action" value="make_admin">
+        <button class="btn btn-soft !py-2"><i data-lucide="shield" class="w-4 h-4"></i> Admin qilish</button>
+      </form>
+      {% elif not u.is_superuser and u.pk != request.user.pk %}
+      <form method="post" action="{% url 'dashboard:admin_user_action' u.pk %}">{% csrf_token %}
+        <input type="hidden" name="action" value="make_user">
+        <button class="btn btn-soft !py-2"><i data-lucide="user" class="w-4 h-4"></i> Oddiy foydalanuvchi</button>
+      </form>
+      {% endif %}
+      {% if u.telegram_connected %}
+      <form method="post" action="{% url 'dashboard:admin_user_action' u.pk %}">{% csrf_token %}
+        <input type="hidden" name="action" value="unlink_telegram">
+        <button class="btn btn-soft !py-2"><i data-lucide="unlink" class="w-4 h-4"></i> Telegramni uzish</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Kirish tarixi -->
+  <div class="stat-card">
+    <h3 class="font-semibold mb-4">Oxirgi kirishlar</h3>
+    <div class="divide-y" style="border-color:var(--border)">
+      {% for l in logins %}
+      <div class="flex items-center justify-between py-2.5 text-sm">
+        <span class="muted">{{ l.created_at|date:"d.m.Y H:i" }}</span>
+        <span class="font-mono text-xs">{{ l.ip_address|default:"—" }}</span>
+      </div>
+      {% empty %}
+      <p class="muted text-sm py-4 text-center">Kirish tarixi yo'q</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <a href="{% url 'dashboard:admin_users' %}" class="inline-flex items-center gap-1.5 text-sm muted hover:underline"><i data-lucide="arrow-left" class="w-4 h-4"></i> Foydalanuvchilar ro'yxati</a>
+</div>
+{% endblock %}

@@ -4,9 +4,32 @@
 {% block heading %}Admin panel{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-between mb-5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
   <p class="muted text-sm">Tizim bo'yicha umumiy ko'rsatkichlar</p>
-  <a href="/admin/" target="_blank" class="btn btn-soft"><i data-lucide="settings" class="w-4 h-4"></i> Django admin</a>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'dashboard:admin_users' %}" class="btn btn-primary"><i data-lucide="users" class="w-4 h-4"></i> Foydalanuvchilar</a>
+    <a href="/admin/" target="_blank" class="btn btn-soft"><i data-lucide="settings" class="w-4 h-4"></i> Django admin</a>
+  </div>
+</div>
+
+<!-- Texnik amallar -->
+<div class="card card-p mb-4 sm:mb-5">
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    <div class="flex-1">
+      <div class="font-semibold text-sm">Texnik amallar</div>
+      <div class="text-xs muted">Kursni yangilash yoki qarz eslatmalarini darhol yuborish</div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <form method="post" action="{% url 'dashboard:admin_run_task' %}">{% csrf_token %}
+        <input type="hidden" name="task" value="refresh_rates">
+        <button class="btn btn-soft !py-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Kursni yangilash</button>
+      </form>
+      <form method="post" action="{% url 'dashboard:admin_run_task' %}">{% csrf_token %}
+        <input type="hidden" name="task" value="send_reminders">
+        <button class="btn btn-soft !py-2"><i data-lucide="bell" class="w-4 h-4"></i> Eslatmalarni yuborish</button>
+      </form>
+    </div>
+  </div>
 </div>
 
 <!-- Foydalanuvchi ko'rsatkichlari -->
@@ -27,9 +50,9 @@
     <div class="text-xs muted">Kutilayotgan</div>
   </div>
   <div class="stat-card">
-    <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--info) 14%,transparent); color:var(--info)"><i data-lucide="mail-check" class="w-[18px] h-[18px]"></i></span>
+    <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,var(--info) 14%,transparent); color:var(--info)"><i data-lucide="smartphone" class="w-[18px] h-[18px]"></i></span>
     <div class="text-2xl font-bold mt-3">{{ verified|intcomma }}</div>
-    <div class="text-xs muted">Email tasdiqlagan</div>
+    <div class="text-xs muted">Telefon tasdiqlagan</div>
   </div>
   <div class="stat-card">
     <span class="icon-chip !w-9 !h-9" style="background:color-mix(in srgb,#0ea5e9 16%,transparent); color:#0ea5e9"><i data-lucide="send" class="w-[18px] h-[18px]"></i></span>
@@ -71,7 +94,7 @@
     <h3 class="font-semibold mb-4">Yangi foydalanuvchilar</h3>
     <div class="divide-y" style="border-color:var(--border)">
       {% for u in recent_users %}
-      <div class="flex items-center gap-3 py-2.5">
+      <a href="{% url 'dashboard:admin_user_detail' u.pk %}" class="flex items-center gap-3 py-2.5 -mx-2 px-2 rounded-lg hover:bg-[var(--surface-2)]">
         <span class="grid place-items-center w-8 h-8 rounded-full text-xs font-bold text-white shrink-0" style="background:var(--primary)">{{ u.get_full_name|default:u.username|slice:":1"|upper }}</span>
         <div class="min-w-0 flex-1">
           <div class="text-sm font-medium truncate">{{ u.get_full_name|default:u.username }}</div>
@@ -80,7 +103,7 @@
         {% if u.status == 'approved' %}<span class="badge badge-green">faol</span>
         {% elif u.status == 'pending' %}<span class="badge badge-amber">kutmoqda</span>
         {% else %}<span class="badge badge-red">rad</span>{% endif %}
-      </div>
+      </a>
       {% empty %}<div class="py-6 text-center muted text-sm">Yo'q</div>{% endfor %}
     </div>
   </div>

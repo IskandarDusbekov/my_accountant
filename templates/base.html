@@ -114,8 +114,8 @@
     </div>
     <nav class="p-3.5 space-y-1 overflow-y-auto" style="height:calc(100% - 4rem)">
       <p class="px-3 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wider" style="color:var(--faint)">Asosiy</p>
-      {% url 'dashboard:index' as u %}
-      <a href="{{ u }}" class="nav-link {% if request.path == u %}nav-active{% endif %}">
+      {% url 'dashboard:index' as dashboard_url %}
+      <a href="{{ dashboard_url }}" class="nav-link {% if request.path == dashboard_url %}nav-active{% endif %}">
         <i data-lucide="layout-dashboard"></i> Dashboard</a>
       <a href="{% url 'finance:income_list' %}" class="nav-link {% if '/income' in request.path %}nav-active{% endif %}">
         <i data-lucide="trending-up"></i> Daromadlar</a>

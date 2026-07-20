@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Foydalanuvchilar — MyHisobchi{% endblock %}
+{% block heading %}Foydalanuvchilar{% endblock %}
+
+{% block content %}
+<!-- Filtrlar -->
+<form method="get" class="flex flex-col sm:flex-row gap-3 mb-5">
+  <div class="relative flex-1 sm:max-w-xs">
+    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color:var(--faint)"></i>
+    <input type="text" name="q" value="{{ q }}" placeholder="Ism, username yoki telefon..." class="field-input !pl-10">
+  </div>
+  <select name="status" class="field-input sm:w-44">
+    <option value="">Barcha holat</option>
+    {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="role" class="field-input sm:w-44">
+    <option value="">Barcha rol</option>
+    {% for val, label in role_choices %}
+      <option value="{{ val }}" {% if role == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary"><i data-lucide="filter" class="w-4 h-4"></i> Filtr</button>
+  {% if q or status or role %}
+    <a href="{% url 'dashboard:admin_users' %}" class="btn btn-soft">Tozalash</a>
+  {% endif %}
+</form>
+
+<div class="text-sm muted mb-3">Jami topildi: <b>{{ total_found }}</b></div>
+
+<div class="card">
+  <div class="divide-y" style="border-color:var(--border)">
+    {% for u in items %}
+    <a href="{% url 'dashboard:admin_user_detail' u.pk %}" class="flex items-center gap-3 p-3.5 sm:px-5 hover:bg-[var(--surface-2)]">
+      <span class="grid place-items-center w-10 h-10 rounded-full text-sm font-bold text-white shrink-0"
+            style="background:{% if u.status == 'approved' %}var(--primary){% elif u.status == 'pending' %}var(--warn){% else %}var(--expense){% endif %}">
+        {{ u.get_full_name|default:u.username|slice:":1"|upper }}
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="font-medium truncate flex items-center gap-1.5">
+          {{ u.get_full_name|default:u.username }}
+          {% if u.is_admin_role %}<span class="badge" style="background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary-strong)">admin</span>{% endif %}
+          {% if u.telegram_connected %}<i data-lucide="send" class="w-3.5 h-3.5" style="color:var(--info)"></i>{% endif %}
+        </div>
+        <div class="text-xs muted truncate">
+          @{{ u.username }}{% if u.phone %} · {{ u.phone }}{% endif %} · {{ u.date_joined|date:"d.m.Y" }}
+        </div>
+      </div>
+      <div class="hidden sm:block text-xs muted text-right shrink-0">
+        {{ u.income_count }} daromad<br>{{ u.expense_count }} xarajat
+      </div>
+      <span class="badge shrink-0
+        {% if u.status == 'approved' %}badge-green{% elif u.status == 'pending' %}badge-amber{% else %}badge-red{% endif %}">
+        {{ u.get_status_display }}
+      </span>
+      <i data-lucide="chevron-right" class="w-4 h-4 shrink-0" style="color:var(--faint)"></i>
+    </a>
+    {% empty %}
+    <div class="py-16 text-center">
+      <i data-lucide="users" class="w-10 h-10 mx-auto mb-2" style="color:var(--faint)"></i>
+      <p class="muted text-sm">Foydalanuvchi topilmadi</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if is_paginated %}
+<div class="flex items-center justify-center gap-1.5 mt-5 text-sm">
+  {% if page_obj.has_previous %}
+  <a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status }}&role={{ role }}" class="btn btn-soft !p-2.5"><i data-lucide="chevron-left" class="w-4 h-4"></i></a>
+  {% endif %}
+  <span class="px-3 py-1.5 muted">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status }}&role={{ role }}" class="btn btn-soft !p-2.5"><i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+  {% endif %}
+</div>
+{% endif %}
+
+<a href="{% url 'dashboard:admin_panel' %}" class="inline-flex items-center gap-1.5 text-sm muted hover:underline mt-5"><i data-lucide="arrow-left" class="w-4 h-4"></i> Admin panelga</a>
+{% endblock %}

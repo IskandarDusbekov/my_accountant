@@ -124,7 +124,7 @@ def admin_stats():
     total_users = users.count()
     approved = users.filter(status=User.Status.APPROVED).count()
     pending = users.filter(status=User.Status.PENDING).count()
-    verified = users.filter(email_verified=True).count()
+    verified = users.filter(phone_verified=True).count()
     telegram_linked = users.exclude(telegram_chat_id='').count()
 
     # Barcha foydalanuvchilar bo'yicha moliya (valyuta alohida)
@@ -173,6 +173,23 @@ def admin_stats():
         'growth': {'labels': labels, 'data': data},
         'recent_users': recent_users, 'recent_logins': recent_logins,
     }
+
+
+def user_finance_summary(user):
+    """Bitta foydalanuvchining valyuta bo'yicha moliyaviy xulosasi (admin uchun)."""
+    inc = _sum_by_currency(Income.objects.filter(user=user))
+    exp = _sum_by_currency(Expense.objects.filter(user=user))
+    receivable, payable = debt_totals_by_currency(user)
+    codes = _ordered(set(inc) | set(exp) | set(receivable) | set(payable))
+    return [
+        {
+            'code': c, 'symbol': CURRENCY_SYMBOL.get(c, c),
+            'income': inc.get(c, ZERO), 'expense': exp.get(c, ZERO),
+            'balance': inc.get(c, ZERO) - exp.get(c, ZERO),
+            'receivable': receivable.get(c, ZERO), 'payable': payable.get(c, ZERO),
+        }
+        for c in codes
+    ]
 
 
 def budget_progress(user):
